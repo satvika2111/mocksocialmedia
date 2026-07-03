@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Feed</title>
+<style>
+  :root{
+    --ig-black:#262626;
+    --ig-gray-border:#dbdbdb;
+    --ig-gray-light:#fafafa;
+    --ig-gray-text:#8e8e8e;
+    --ig-blue:#0095f6;
+    --ig-red:#ed4956;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0;padding:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#fff;
+    color:var(--ig-black);
+    max-width:430px;
+    margin-left:auto;margin-right:auto;
+    min-height:100vh;
+    position:relative;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;}
+  img{-webkit-user-drag:none;user-select:none;}
+
+  /* Top bar */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:#fff;
+    border-bottom:1px solid var(--ig-gray-border);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 16px;
+    height:48px;
+  }
+  .wordmark{
+    font-family:'Brush Script MT', cursive;
+    font-size:26px;
+    font-weight:400;
+    letter-spacing:0.5px;
+  }
+  .topbar-icons{display:flex;gap:18px;align-items:center;}
+  .icon-btn{background:none;border:none;padding:0;display:flex;align-items:center;cursor:pointer;}
+  .icon-btn svg{display:block;}
+
+  /* Instruction strip */
+  .instruction-strip{
+    font-size:11px;
+    color:var(--ig-gray-text);
+    text-align:center;
+    padding:6px 20px;
+    background:var(--ig-gray-light);
+    border-bottom:1px solid var(--ig-gray-border);
+  }
+
+  /* Stories row */
+  .stories-row{
+    display:flex;
+    overflow-x:auto;
+    gap:14px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--ig-gray-border);
+    scrollbar-width:none;
+  }
+  .stories-row::-webkit-scrollbar{display:none;}
+  .story-item{
+    display:flex;flex-direction:column;align-items:center;
+    gap:4px;
+    flex:0 0 auto;
+    width:64px;
+    background:none;border:none;cursor:pointer;
+  }
+  .story-ring{
+    width:58px;height:58px;border-radius:50%;
+    padding:2.5px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .story-ring.own{background:var(--ig-gray-border);}
+  .story-avatar{
+    width:100%;height:100%;
+    border-radius:50%;
+    border:2.5px solid #fff;
+    object-fit:cover;
+    display:block;
+  }
+  .story-name{
+    font-size:11px;
+    color:var(--ig-black);
+    max-width:64px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+
+  /* Feed */
+  .feed{padding-bottom:70px;}
+  .post{border-bottom:1px solid var(--ig-gray-border);}
+  .post-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 12px;
+  }
+  .post-header-left{display:flex;align-items:center;gap:10px;}
+  .avatar{
+    width:32px;height:32px;border-radius:50%;
+    object-fit:cover;
+    border:1px solid var(--ig-gray-border);
+  }
+  .post-user-info{display:flex;flex-direction:column;line-height:1.25;}
+  .post-username{font-size:13px;font-weight:600;}
+  .post-location{font-size:11px;color:var(--ig-gray-text);}
+  .more-btn{background:none;border:none;cursor:pointer;padding:4px;}
+
+  .post-image-wrap{
+    width:100%;
+    aspect-ratio:1/1;
+    background:#f0f0f0;
+    overflow:hidden;
+  }
+  .post-image{width:100%;height:100%;object-fit:cover;display:block;}
+
+  .action-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 10px 2px 10px;
+  }
+  .action-row-left{display:flex;gap:14px;}
+  .action-btn{background:none;border:none;padding:4px;cursor:pointer;display:flex;align-items:center;}
+
+  .likes-count{
+    font-size:13px;font-weight:600;
+    padding:0 12px;margin-top:2px;
+  }
+  .caption{
+    font-size:13px;
+    padding:4px 12px 0 12px;
+    line-height:1.35;
+  }
+  .caption .cap-username{font-weight:600;margin-right:4px;}
+  .view-comments-btn{
+    display:block;
+    background:none;border:none;
+    font-size:13px;
+    color:var(--ig-gray-text);
+    padding:4px 12px 0 12px;
+    cursor:pointer;
+    text-align:left;
+  }
+  .timestamp{
+    font-size:10px;
+    color:var(--ig-gray-text);
+    padding:4px 12px 12px 12px;
+    letter-spacing:0.2px;
+  }
+
+  /* Bottom nav */
+  .bottom-nav{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    max-width:430px;
+    margin:0 auto;
+    background:#fff;
+    border-top:1px solid var(--ig-gray-border);
+    display:flex;align-items:center;justify-content:space-around;
+    padding:10px 0 14px 0;
+    z-index:50;
+  }
+  .nav-btn{background:none;border:none;padding:4px 14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .nav-avatar{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1.5px solid var(--ig-black);}
+
+  /* Overlays */
+  .overlay{
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    max-width:430px;margin:0 auto;
+    display:none;
+    z-index:200;
+  }
+  .overlay.active{display:block;}
+
+  /* Story viewer */
+  .story-viewer{
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    max-width:430px;margin:0 auto;
+    background:#000;
+    color:#fff;
+    display:none;
+    flex-direction:column;
+    z-index:300;
+  }
+  .story-viewer.active{display:flex;}
+  .story-progress-row{
+    display:flex;gap:4px;
+    padding:8px 8px 0 8px;
+  }
+  .story-progress-bar{
+    flex:1;height:2px;background:rgba(255,255,255,0.35);
+    border-radius:2px;overflow:hidden;
+  }
+  .story-progress-bar.filled::after{
+    content:'';display:block;height:100%;width:100%;background:#fff;
+  }
+  .story-viewer-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 12px;
+  }
+  .story-viewer-user{display:flex;align-items:center;gap:8px;}
+  .story-viewer-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,0.5);}
+  .story-viewer-username{font-size:13px;font-weight:600;}
+  .story-viewer-time{font-size:12px;color:rgba(255,255,255,0.75);margin-left:6px;}
+  .story-close-btn{background:none;border:none;cursor:pointer;color:#fff;padding:4px;}
+  .story-body{
+    flex:1;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:24px 30px;
+    gap:14px;
+  }
+  .story-main-text{font-size:26px;font-weight:600;line-height:1.3;}
+  .story-sub-text{font-size:14px;color:rgba(255,255,255,0.85);line-height:1.4;}
+  .story-footer{
+    display:flex;align-items:center;gap:12px;
+    padding:14px 12px 22px 12px;
+  }
+  .story-reply-input{
+    flex:1;
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.55);
+    border-radius:22px;
+    color:#fff;
+    padding:9px 16px;
+    font-size:13px;
+    outline:none;
+  }
+  .story-reply-input::placeholder{color:rgba(255,255,255,0.65);}
+  .story-footer-icons{display:flex;gap:16px;}
+
+  /* Comments bottom sheet */
+  .sheet-backdrop{
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    max-width:430px;margin:0 auto;
+    background:rgba(0,0,0,0.4);
+    display:none;
+    z-index:250;
+  }
+  .sheet-backdrop.active{display:block;}
+  .comments-sheet{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    max-width:430px;margin:0 auto;
+    background:#fff;
+    border-radius:14px 14px 0 0;
+    height:72vh;
+    display:flex;flex-direction:column;
+    transform:translateY(100%);
+    transition:transform 0.28s ease-out;
+    z-index:260;
+  }
+  .comments-sheet.active{transform:translateY(0);}
+  .sheet-handle-wrap{display:flex;justify-content:center;padding:8px 0 4px 0;}
+  .sheet-handle{width:36px;height:4px;border-radius:4px;background:var(--ig-gray-border);}
+  .sheet-title{
+    text-align:center;font-size:14px;font-weight:600;
+    padding:6px 0 10px 0;
+    border-bottom:1px solid var(--ig-gray-border);
+  }
+  .sheet-comments{flex:1;overflow-y:auto;padding:10px 12px;}
+  .comment-row{display:flex;gap:10px;padding:8px 0;}
+  .comment-avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+  .comment-body{flex:1;font-size:13px;line-height:1.35;}
+  .comment-body .c-username{font-weight:600;margin-right:5px;}
+  .comment-meta{display:flex;gap:12px;margin-top:3px;}
+  .comment-meta span{font-size:11px;color:var(--ig-gray-text);}
+  .comment-like-btn{background:none;border:none;padding:2px;cursor:pointer;flex-shrink:0;align-self:flex-start;margin-top:2px;}
+  .sheet-input-row{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 12px 18px 12px;
+    border-top:1px solid var(--ig-gray-border);
+  }
+  .sheet-input-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;}
+  .sheet-input{
+    flex:1;
+    border:none;background:var(--ig-gray-light);
+    border-radius:18px;
+    padding:9px 14px;
+    font-size:13px;
+    outline:none;
+  }
+
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="wordmark">Instant</div>
+  <div class="topbar-icons">
+    <button class="icon-btn" aria-label="Create new post">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="icon-btn" aria-label="View activity">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.8" stroke-linejoin="round"><path d="M20.8 8.6c0-3-2.3-5.3-5.1-5.3-1.7 0-3.2.9-4.1 2.2-.9-1.3-2.4-2.2-4.1-2.2C4.7 3.3 2.4 5.6 2.4 8.6c0 5.6 9.2 11.1 9.2 11.1s9.2-5.5 9.2-11.1z"/></svg>
+    </button>
+    <button class="icon-btn" aria-label="View messages">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.8" stroke-linejoin="round"><path d="M2 5.5l9.3 6.4c.4.3 1 .3 1.4 0L22 5.5M4 19h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- INSTRUCTION STRIP -->
+<div class="instruction-strip">Scroll naturally through the feed while the video is playing on your other screen.</div>
+
+<!-- STORIES ROW -->
+<nav class="stories-row" aria-label="Stories">
+  <button class="story-item" aria-label="Your story">
+    <div class="story-ring own">
+      <img class="story-avatar" src="https://picsum.photos/seed/selfstory/100/100" alt="">
+    </div>
+    <span class="story-name">Your story</span>
+  </button>
+  <!-- generated stories -->
+</nav>
+
+<!-- FEED -->
+<main class="feed" id="feed" aria-label="Posts feed"></main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button class="nav-btn" aria-label="Home">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.9" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+  </button>
+  <button class="nav-btn" aria-label="Search">
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.9"><circle cx="11" cy="11" r="7.2"/><path d="M21 21l-4.5-4.5" stroke-linecap="round"/></svg>
+  </button>
+  <button class="nav-btn" aria-label="Reels">
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4l3 5M14 4l3 5" stroke-linecap="round"/></svg>
+  </button>
+  <button class="nav-btn" aria-label="Shop">
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.9" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8a3 3 0 016 0" stroke-linecap="round"/></svg>
+  </button>
+  <button class="nav-btn" aria-label="Profile">
+    <img class="nav-avatar" src="https://picsum.photos/seed/myprofile/60/60" alt="">
+  </button>
+</nav>
+
+<!-- STORY VIEWER OVERLAY -->
+<div class="story-viewer" id="storyViewer" role="dialog" aria-modal="true" aria-label="Story viewer">
+  <div class="story-progress-row" id="storyProgressRow"></div>
+  <div class="story-viewer-header">
+    <div class="story-viewer-user">
+      <img class="story-viewer-avatar" id="storyViewerAvatar" src="" alt="">
+      <span class="story-viewer-username" id="storyViewerUsername"></span>
+      <span class="story-viewer-time">4h</span>
+    </div>
+    <button class="story-close-btn" id="storyCloseBtn" aria-label="Close story">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="story-body" id="storyBody">
+    <div class="story-main-text" id="storyMainText"></div>
+    <div class="story-sub-text" id="storySubText"></div>
+  </div>
+  <div class="story-footer">
+    <input class="story-reply-input" type="text" placeholder="Send message" aria-label="Reply to story">
+    <div class="story-footer-icons">
+      <button class="icon-btn" aria-label="Like story">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.5-9C.8 7.6 2.6 4 6 4c2 0 3.4 1.1 4 2.4C10.6 5.1 12 4 14 4c3.4 0 5.2 3.6 3.5 7-2.5 4.6-9.5 9-9.5 9z"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="Share story">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- COMMENTS BOTTOM SHEET -->
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<div class="comments-sheet" id="commentsSheet" role="dialog" aria-modal="true" aria-label="Comments">
+  <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+  <div class="sheet-title">Comments</div>
+  <div class="sheet-comments" id="sheetComments"></div>
+  <div class="sheet-input-row">
+    <img class="sheet-input-avatar" src="https://picsum.photos/seed/myprofile/60/60" alt="">
+    <input class="sheet-input" type="text" placeholder="Add a comment..." aria-label="Add a comment">
+  </div>
+</div>
+
+<script>
+(function(){
+
+  var storyUsers = [
+    "mira.k","oakwood","theo_rw","juniper.co","harborview","clara.mn","noah.trails","pineandpage",
+  ];
+
+  var storyGradients = [
+    "linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)",
+    "linear-gradient(45deg,#4facfe,#00f2fe)",
+    "linear-gradient(45deg,#fa709a,#fee140)",
+    "linear-gradient(45deg,#30cfd0,#330867)",
+    "linear-gradient(45deg,#a8edea,#fed6e3)",
+    "linear-gradient(45deg,#ff9a9e,#fecfef)",
+    "linear-gradient(45deg,#f6d365,#fda085)",
+    "linear-gradient(45deg,#84fab0,#8fd3f4)"
+  ];
+
+  var storyTexts = [
+    {main:"Slow morning.", sub:"Coffee, window light, and no plans yet."},
+    {main:"Back on the trail.", sub:"Found this path just past the old bridge."},
+    {main:"New pages.", sub:"Started a new book this weekend."},
+    {main:"Market run.", sub:"Picked up flowers on the way home."},
+    {main:"Golden hour.", sub:"The light was doing something special tonight."},
+    {main:"Quiet corner.", sub:"Best seat in the house for people watching."},
+    {main:"Studio day.", sub:"Small pieces, slow progress."},
+    {main:"City walk.", sub:"Took the long way home today."}
+  ];
+
+  var storiesRow = document.querySelector('.stories-row');
+  storyUsers.forEach(function(name, i){
+    var btn = document.createElement('button');
+    btn.className = 'story-item';
+    btn.setAttribute('aria-label', 'View story from ' + name);
+    btn.setAttribute('data-index', i);
+    btn.innerHTML =
+      '<div class="story-ring" style="background:' + storyGradients[i % storyGradients.length] + '">' +
+        '<img class="story-avatar" src="https://picsum.photos/seed/story' + i + '/100/100" alt="">' +
+      '</div>' +
+      '<span class="story-name">' + name + '</span>';
+    btn.addEventListener('click', function(){ openStory(i, name); });
+    storiesRow.appendChild(btn);
+  });
+
+  function openStory(i, name){
+    var viewer = document.getElementById('storyViewer');
+    var progressRow = document.getElementById('storyProgressRow');
+    progressRow.innerHTML = '';
+    storyUsers.forEach(function(_, idx){
+      var bar = document.createElement('div');
+      bar.className = 'story-progress-bar' + (idx < i ? ' filled' : (idx === i ? ' filled' : ''));
+      progressRow.appendChild(bar);
+    });
+    document.getElementById('storyViewerAvatar').src = 'https://picsum.photos/seed/story' + i + '/100/100';
+    document.getElementById('storyViewerUsername').textContent = name;
+    document.getElementById('storyMainText').textContent = storyTexts[i % storyTexts.length].main;
+    document.getElementById('storySubText').textContent = storyTexts[i % storyTexts.length].sub;
+    viewer.classList.add('active');
+  }
+
+  document.getElementById('storyCloseBtn').addEventListener('click', closeStory);
+  document.getElementById('storyViewer').addEventListener('click', function(e){
+    if(e.target === this){ closeStory(); }
+  });
+  function closeStory(){
+    document.getElementById('storyViewer').classList.remove('active');
+  }
+
+  /* ---------- FEED POSTS ---------- */
+
+  var postData = [
+    {user:"clara.mn", loc:"Riverside Café", seed:"coffee1", likes:842, caption:"Pastry first, plans later.", comments:24, time:"2 HOURS AGO"},
+    {user:"theo_rw", loc:"Downtown", seed:"citywalk1", likes:513, caption:"Long way home, no regrets.", comments:11, time:"3 HOURS AGO"},
+    {user:"harborview", loc:"North Shore", seed:"beach1", likes:1204, caption:"Salt air and slow tides.", comments:37, time:"4 HOURS AGO"},
+    {user:"pineandpage", loc:"", seed:"books1", likes:389, caption:"Rearranged the shelf again.", comments:9, time:"5 HOURS AGO"},
+    {user:"noah.trails", loc:"Cedar Ridge Park", seed:"dogpark1", likes:967, caption:"He found every puddle.", comments:41, time:"6 HOURS AGO"},
+    {user:"juniper.co", loc:"", seed:"flowers1", likes:621, caption:"Tuesday flowers, no occasion needed.", comments:14, time:"7 HOURS AGO"},
+    {user:"mira.k", loc:"", seed:"train1", likes:455, caption:"Window seat, three stops to go.", comments:8, time:"8 HOURS AGO"},
+    {user:"oakwood", loc:"Home", seed:"breakfast1", likes:733, caption:"Eggs, toast, a bit of quiet.", comments:19, time:"9 HOURS AGO"},
+    {user:"clara.mn", loc:"City Gallery", seed:"gallery1", likes:298, caption:"Spent an hour in one room.", comments:6, time:"11 HOURS AGO"},
+    {user:"harborview", loc:"Riverside Path", seed:"river1", likes:880, caption:"Same walk, new light.", comments:22, time:"12 HOURS AGO"},
+    {user:"theo_rw", loc:"", seed:"plants1", likes:412, caption:"New leaf unfurling this week.", comments:10, time:"14 HOURS AGO"},
+    {user:"noah.trails", loc:"Elm Street", seed:"brunch1", likes:701, caption:"Brunch ran long, worth it.", comments:27, time:"15 HOURS AGO"},
+    {user:"pineandpage", loc:"Home", seed:"chair1", likes:344, caption:"Reading chair, chapter three.", comments:7, time:"17 HOURS AGO"},
+    {user:"juniper.co", loc:"Overlook Point", seed:"skyline1", likes:1420, caption:"City looks different from up here.", comments:52, time:"18 HOURS AGO"},
+    {user:"mira.k", loc:"Ridge Trail", seed:"hiking1", likes:930, caption:"Made it to the top before noon.", comments:33, time:"20 HOURS AGO"},
+    {user:"oakwood", loc:"", seed:"coffee2", likes:566, caption:"Second cup, no shame.", comments:13, time:"22 HOURS AGO"},
+    {user:"harborview", loc:"East Village", seed:"citywalk2", likes:489, caption:"Found a new street to wander.", comments:16, time:"1 DAY AGO"},
+    {user:"clara.mn", loc:"Sunset Beach", seed:"beach2", likes:1103, caption:"Stayed until the color faded.", comments:44, time:"1 DAY AGO"},
+    {user:"theo_rw", loc:"", seed:"books2", likes:277, caption:"Stack keeps growing.", comments:5, time:"1 DAY AGO"},
+    {user:"noah.trails", loc:"Meadow Park", seed:"dogpark2", likes:812, caption:"Naptime after all that running.", comments:29, time:"2 DAYS AGO"}
+  ];
+
+  var commenterPool = [
+    "ellery.p","sam.rivera","quinn.b","tatiana.w","leo.marsh","ivy.chen","dylan.frost","nadia.cole",
+    "wes.a","priya.n","milo.dg","aster.wren","cole.fisher","ruby.tam","finn.oc","greta.h",
+    "omar.reyes","siena.b","jasper.lu","nora.k","theo.b","wren.p","asher.m","luca.v"
+  ];
+
+  var commentTemplates = {
+    coffee:["Need this in my hands right now.","Coffee looks perfect there.","Okay but that pastry though.","This is my whole personality tbh.","Slow mornings are the best mornings."],
+    citywalk:["Love finding new streets like this.","This block looks so charming.","Need to explore this area myself.","The colors in this shot are great.","Perfect day for a walk like this."],
+    beach:["Take me with you next time.","That water color is unreal.","Missing the coast so much right now.","Salt air sounds amazing right about now.","This view is everything."],
+    books:["My shelf needs this energy.","Adding half of these to my list.","Bookshelf goals honestly.","This looks so cozy.","Need a reading corner like this."],
+    dogpark:["He looks so happy!!","Puppy tax appreciated.","This made my whole day.","Give him a treat for me.","Best good boy right there."],
+    flowers:["These colors are gorgeous.","No occasion needed, love that.","My kitchen needs flowers like this.","So pretty, saving this.","Flowers always make a space better."],
+    train:["Window seat is the best seat.","Travel days hit different.","Love a good train view.","This looks so peaceful.","Where's this headed?"],
+    breakfast:["This spread looks amazing.","Need this breakfast in my life.","Toast game is strong.","Quiet mornings like this are the best.","Okay this looks so good."],
+    gallery:["Love a good gallery wander.","This piece looks incredible.","Need to visit this exhibit.","Art days are the best days.","This is stunning."],
+    river:["This path looks so peaceful.","Same walk new light, love that.","Need a walk like this today.","The reflection in the water is beautiful.","This view never gets old."],
+    plants:["New growth is so satisfying.","My plant shelf needs this one.","Love watching them come back to life.","This leaf is gorgeous.","Plant parent goals."],
+    brunch:["Worth the wait every time.","This spread looks incredible.","Brunch dates are the best dates.","Need this on my table asap.","So good, saving this spot."],
+    chair:["Cozy corner goals.","This looks like the perfect reading spot.","Need a chair like this.","Chapter three hits different in a spot like this.","So peaceful looking."],
+    skyline:["This view is insane.","Worth the climb clearly.","City looks incredible from up there.","Saving this spot for later.","Stunning shot honestly."],
+    hiking:["That view at the top though.","Made it look easy!","Adding this trail to my list.","Great pace for a morning hike.","This looks like a great trail."]
+  };
+
+  function templateKeyFor(seed){
+    var key = seed.replace(/[0-9]/g,'');
+    return commentTemplates[key] ? key : "coffee";
+  }
+
+  function seededShuffle(arr, seed){
+    var a = arr.slice();
+    var s = seed;
+    for(var i=a.length-1;i>0;i--){
+      s = (s*9301+49297) % 233280;
+      var j = Math.floor((s/233280)*(i+1));
+      var tmp=a[i]; a[i]=a[j]; a[j]=tmp;
+    }
+    return a;
+  }
+
+  function getCommentsForPost(post, index){
+    var key = templateKeyFor(post.seed);
+    var templates = commentTemplates[key];
+    var shuffledUsers = seededShuffle(commenterPool, index * 17 + 3);
+    var shuffledTemplates = seededShuffle(templates, index * 11 + 7);
+    var timeOptions = ["12m","38m","1h","2h","3h","4h","6h","8h","1d"];
+    var shuffledTimes = seededShuffle(timeOptions, index * 5 + 2);
+    var count = 4 + (index % 3); // 4 to 6 comments
+    var result = [];
+    for(var i=0;i<count;i++){
+      result.push({
+        user: shuffledUsers[i % shuffledUsers.length],
+        text: shuffledTemplates[i % shuffledTemplates.length],
+        time: shuffledTimes[i % shuffledTimes.length]
+      });
+    }
+    return result;
+  }
+
+  var feedEl = document.getElementById('feed');
+  var feedHtml = '';
+
+  postData.forEach(function(post, i){
+    feedHtml += ''+
+    '<article class="post">' +
+      '<div class="post-header">' +
+        '<div class="post-header-left">' +
+          '<img class="avatar" src="https://picsum.photos/seed/' + post.user + i + '/80/80" alt="">' +
+          '<div class="post-user-info">' +
+            '<span class="post-username">' + post.user + '</span>' +
+            (post.loc ? '<span class="post-location">' + post.loc + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<button class="more-btn" aria-label="More options">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="#262626"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="post-image-wrap">' +
+        '<img class="post-image" src="https://picsum.photos/seed/' + post.seed + '/600/600" alt="' + post.caption + '" loading="lazy">' +
+      '</div>' +
+      '<div class="action-row">' +
+        '<div class="action-row-left">' +
+          '<button class="action-btn like-btn" aria-label="Like post" data-index="' + i + '">' +
+            '<svg class="like-icon" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.5-9C.8 7.6 2.6 4 6 4c2 0 3.4 1.1 4 2.4C10.6 5.1 12 4 14 4c3.4 0 5.2 3.6 3.5 7-2.5 4.6-9.5 9-9.5 9z"/></svg>' +
+          '</button>' +
+          '<button class="action-btn comment-btn" aria-label="View comments" data-index="' + i + '">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 01-8.9 8.4 9 9 0 01-3-.5L3 21l1.6-4.8a8.3 8.3 0 01-.8-3.6A8.4 8.4 0 0112.7 4a8.5 8.5 0 018.3 7.5z"/></svg>' +
+          '</button>' +
+          '<button class="action-btn" aria-label="Share post">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.8" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>' +
+          '</button>' +
+        '</div>' +
+        '<button class="action-btn save-btn" aria-label="Save post">' +
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21V3z"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="likes-count">' + post.likes.toLocaleString() + ' likes</div>' +
+      '<div class="caption"><span class="cap-username">' + post.user + '</span>' + post.caption + '</div>' +
+      '<button class="view-comments-btn comment-btn" data-index="' + i + '">View all ' + post.comments + ' comments</button>' +
+      '<div class="timestamp">' + post.time + '</div>' +
+    '</article>';
+  });
+
+  feedEl.innerHTML = feedHtml;
+
+  /* like toggle */
+  feedEl.addEventListener('click', function(e){
+    var likeBtn = e.target.closest('.like-btn');
+    if(likeBtn){
+      var svg = likeBtn.querySelector('.like-icon');
+      var liked = likeBtn.getAttribute('data-liked') === 'true';
+      if(liked){
+        svg.setAttribute('fill','none');
+        svg.setAttribute('stroke','#262626');
+        likeBtn.setAttribute('data-liked','false');
+      } else {
+        svg.setAttribute('fill','#ed4956');
+        svg.setAttribute('stroke','#ed4956');
+        likeBtn.setAttribute('data-liked','true');
+      }
+      return;
+    }
+    var commentBtn = e.target.closest('.comment-btn');
+    if(commentBtn){
+      var idx = commentBtn.getAttribute('data-index');
+      openComments(postData[idx], parseInt(idx, 10));
+    }
+  });
+
+  /* comments sheet */
+  var sheet = document.getElementById('commentsSheet');
+  var backdrop = document.getElementById('sheetBackdrop');
+  var sheetComments = document.getElementById('sheetComments');
+
+  function openComments(post, index){
+    var comments = getCommentsForPost(post, index);
+    var html = '';
+    for(var i=0;i<comments.length;i++){
+      var c = comments[i];
+      html += ''+
+      '<div class="comment-row">' +
+        '<img class="comment-avatar" src="https://picsum.photos/seed/' + c.user + index + '/60/60" alt="">' +
+        '<div class="comment-body">' +
+          '<span class="c-username">' + c.user + '</span>' + c.text +
+          '<div class="comment-meta"><span>' + c.time + '</span><span>Reply</span></div>' +
+        '</div>' +
+        '<button class="comment-like-btn" aria-label="Like comment">' +
+          '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8e8e8e" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.5-9C.8 7.6 2.6 4 6 4c2 0 3.4 1.1 4 2.4C10.6 5.1 12 4 14 4c3.4 0 5.2 3.6 3.5 7-2.5 4.6-9.5 9-9.5 9z"/></svg>' +
+        '</button>' +
+      '</div>';
+    }
+    sheetComments.innerHTML = html;
+    backdrop.classList.add('active');
+    sheet.classList.add('active');
+  }
+
+  function closeComments(){
+    backdrop.classList.remove('active');
+    sheet.classList.remove('active');
+  }
+
+  backdrop.addEventListener('click', closeComments);
+
+})();
+</script>
+
+</body>
+</html>
